@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 7 * * *' # Runs at midnight PDT daily
   workflow_dispatch: # Allows manual triggering
+    inputs:
+      force:
+        description: 'Bump the version and publish even if there are no new commits (e.g. to pick up updated NuGet dependencies)'
+        type: boolean
+        default: false
 
 jobs:
   check-for-changes:
@@ -13,7 +18,7 @@ jobs:
       has_changes: ${{ steps.check_previous.outputs.has_changes }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -64,16 +69,16 @@ jobs:
   tag-latest:
     needs: check-for-changes
     runs-on: ubuntu-latest
-    if: needs.check-for-changes.outputs.has_changes == 'true'
+    if: needs.check-for-changes.outputs.has_changes == 'true' || inputs.force == true
     outputs:
       tag_name: ${{ steps.tag_latest.outputs.tag_name }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Bump build version
         id: bump
-        uses: vers-one/dotnet-project-version-updater@v1.7
+        uses: vers-one/dotnet-project-version-updater@v1.8
         with:
           file: |
             "src/**/*.csproj", "src/**/*.nuspec", "src/**/AssemblyInfo.cs"
@@ -104,7 +109,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Dispatch Event
-        uses: peter-evans/repository-dispatch@v2
+        uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           event-type: trigger-next

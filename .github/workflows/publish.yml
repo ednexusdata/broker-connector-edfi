@@ -44,10 +44,10 @@ jobs:
           fi
     
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.x
 
@@ -78,7 +78,7 @@ jobs:
           rm -r "$release_name"
 
       - name: Publish
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: "EdNexusData.Broker.Connector.EdFiAlliance.EdFi*"
           tag_name: ${{ env.TRIGGERED_TAG }}
